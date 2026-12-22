@@ -1,0 +1,26 @@
+name: Build BatchPrint Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'Cargo.toml', '.cargo/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable-x86_64-pc-windows-msvc
+      - run: cargo test --release --target x86_64-pc-windows-msvc
+      - run: cargo build --release --target x86_64-pc-windows-msvc
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist
+          Copy-Item target/x86_64-pc-windows-msvc/release/batch-print.exe dist/BatchPrint.exe
+          Copy-Item README.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BatchPrint-Windows-x64
+          path: dist/
+          if-no-files-found: error
