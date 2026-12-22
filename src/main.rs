@@ -85,7 +85,7 @@ impl eframe::App for App{
  p.rect_filled(egui::Rect::from_center_size(c+egui::vec2(0.,6.),egui::vec2(16.,12.)),1.,blue);
  p.rect_filled(egui::Rect::from_center_size(c+egui::vec2(0.,9.),egui::vec2(13.,10.)),1.,white);
  ui.vertical(|ui|{ui.label(RichText::new("BatchPrint").size(26.).strong());ui.weak("Массовая печать документов");});
- ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.weak("v1.3");});
+ ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.weak("v1.4 Native");});
  });
  ui.separator();
  ui.horizontal(|ui|{
