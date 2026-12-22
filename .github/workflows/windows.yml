@@ -1,9 +1,8 @@
-name: Build BatchPrint Windows
+name: Build BatchPrint Windows Native
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['src/**', 'Cargo.toml', '.cargo/**', '.github/workflows/windows.yml']
+    branches: [windows-native-v1.4]
 permissions:
   contents: read
 jobs:
@@ -11,16 +10,25 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify identical GUI apart from version label
+        shell: pwsh
+        run: |
+          $base = (git show origin/main:src/main.rs) -join "`n"
+          $current = (Get-Content src/main.rs) -join "`n"
+          if ($base.Replace('ui.weak("v1.3")','ui.weak("v1.4 Native")') -cne $current) { throw 'Unexpected GUI difference' }
       - run: rustup default stable-x86_64-pc-windows-msvc
-      - run: cargo test --release --target x86_64-pc-windows-msvc
+      - run: cargo test --release --target x86_64-pc-windows-msvc -- --test-threads=1
       - run: cargo build --release --target x86_64-pc-windows-msvc
       - shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist
-          Copy-Item target/x86_64-pc-windows-msvc/release/batch-print.exe dist/BatchPrint.exe
+          Copy-Item target/x86_64-pc-windows-msvc/release/batch-print.exe dist/BatchPrint-Native.exe
           Copy-Item README.md dist/
+          if (Test-Path LICENSE) { Copy-Item LICENSE dist/ }
       - uses: actions/upload-artifact@v4
         with:
-          name: BatchPrint-Windows-x64
+          name: BatchPrint-Windows-Native-v1.4-x64
           path: dist/
           if-no-files-found: error
